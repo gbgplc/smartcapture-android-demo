@@ -36,8 +36,22 @@ fun JourneyCanceledView(
 
 @Composable
 @Suppress("unused")
-@Preview(showBackground = true)
-private fun Preview() {
+@Preview(name = "Portrait", widthDp = 411, heightDp = 891, showBackground = true)
+private fun PreviewPortrait() {
+    val error = CustomerJourneyError(code = 123, message = "Test Error", journeyId = "Journey321")
+    val journeyError: MutableStateFlow<CustomerJourneyError?> = MutableStateFlow(error)
+
+    GBGPreviewView {
+        JourneyCanceledView(
+            journeyError = journeyError.collectAsStateWithLifecycle(),
+        )
+    }
+}
+
+@Composable
+@Suppress("unused")
+@Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
+private fun PreviewLandscape() {
     val error = CustomerJourneyError(code = 123, message = "Test Error", journeyId = "Journey321")
     val journeyError: MutableStateFlow<CustomerJourneyError?> = MutableStateFlow(error)
 

@@ -9,9 +9,13 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gbg.smartcapture.bigmagic.R
 import com.gbg.smartcapture.bigmagic.compositions.bits.HeadingView
+import com.gbg.smartcapture.commons.compositions.GBGPreviewView
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyError
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
 fun JourneyErrorView(
@@ -33,20 +37,30 @@ fun JourneyErrorView(
     }
 }
 
-/*
 @Suppress("unused")
-@Preview(showBackground = true)
+@Preview(name = "Portrait", widthDp = 411, heightDp = 891, showBackground = true)
 @Composable
-private fun Preview() {
+private fun PreviewPortrait() {
     val error = CustomerJourneyError(code = 123, message = "Test Error", journeyId = "Journey321")
-    Log.e("asdf", error.message)
-    print(error.message)
     val journeyError: MutableStateFlow<CustomerJourneyError?> = MutableStateFlow(error)
 
-    PreviewView {
+    GBGPreviewView {
         JourneyErrorView(
             journeyError = journeyError.collectAsStateWithLifecycle(),
         )
     }
 }
-*/
+
+@Suppress("unused")
+@Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
+@Composable
+private fun PreviewLandscape() {
+    val error = CustomerJourneyError(code = 123, message = "Test Error", journeyId = "Journey321")
+    val journeyError: MutableStateFlow<CustomerJourneyError?> = MutableStateFlow(error)
+
+    GBGPreviewView {
+        JourneyErrorView(
+            journeyError = journeyError.collectAsStateWithLifecycle(),
+        )
+    }
+}

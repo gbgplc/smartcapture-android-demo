@@ -51,7 +51,8 @@
 -keepattributes Exceptions
 -keep,allowobfuscation,allowshrinking interface retrofit2.Call
 -keep,allowobfuscation,allowshrinking class retrofit2.Response
--keep class * extends com.gbgroup.idscan.bento.enterprice.Response { *; }
+-keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
+-keep class * extends com.gbg.smartcapture.journey.ieosjourney.webcalls.responses.Response { *; }
 
 #okhttp3
 -keepattributes *Annotation*
@@ -60,6 +61,7 @@
 -dontwarn okhttp3.**
 -dontwarn okio.**
 
+# For Gson
 -keep interface com.gbgroup.idscan.bento.enterprice.** {
     @retrofit2.http.* <methods>;
 }
@@ -70,6 +72,19 @@
     @com.google.gson.annotations.SerializedName <fields>;
 }
 -keep class com.gbgroup.idscan.bento.enterprice.** {
+    @com.google.gson.annotations.Expose <fields>;
+}
+
+-keep interface com.gbg.smartcapture.journey.** {
+    @retrofit2.http.* <methods>;
+}
+-keep class com.gbg.smartcapture.journey.** {
+    @retrofit2.http.* <methods>;
+}
+-keep class com.gbg.smartcapture.journey.** {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
+-keep class com.gbg.smartcapture.journey.** {
     @com.google.gson.annotations.Expose <fields>;
 }
 

@@ -39,6 +39,8 @@ import androidx.lifecycle.lifecycleScope
 import com.gbg.smartcapture.bigmagic.compositions.DocumentCameraResultView
 import com.gbg.smartcapture.commons.compositions.components.PrimaryButton
 import com.gbg.smartcapture.commons.compositions.components.SecondaryButton
+import com.gbg.smartcapture.commons.gbgGetParcelableWithDefault
+import com.gbg.smartcapture.commons.gbgGetSerializableWithDefault
 import com.gbg.smartcapture.commons.theme.SmartCaptureUiTheme
 import com.gbg.smartcapture.documentcamera.AutoCaptureToggleConfig
 import com.gbg.smartcapture.documentcamera.DocumentCameraActivity
@@ -73,15 +75,33 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
 
         SmartCapture.init(application)
 
+        val autoCaptureToggleConfig = intent.gbgGetParcelableWithDefault(
+            key = DOCUMENT_AUTO_CAPTURE_KEY,
+            clazz = AutoCaptureToggleConfig::class.java,
+            defaultValue = AutoCaptureToggleConfig.Show
+        )
+
+        val side = intent.gbgGetSerializableWithDefault(
+            key = DOCUMENT_SIDE_KEY,
+            clazz = DocumentSide::class.java,
+            defaultValue = DocumentSide.UNSPECIFIED
+        )
+
+        val type = intent.gbgGetSerializableWithDefault(
+            key = DOCUMENT_TYPE_KEY,
+            clazz = DocumentType::class.java,
+            defaultValue = DocumentType.UNDEFINED
+        )
+
+        val documentScannerConfig = DocumentScannerConfig(
+            autoCaptureToggleConfig = autoCaptureToggleConfig,
+            documentSide = side,
+            documentType = type,
+        )
+
         val viewModel: DocumentCameraViewModel by viewModels<DocumentCameraViewModel>()
 
-        viewModel.setDocumentScannerConfig(
-            DocumentScannerConfig(
-                autoCaptureToggleConfig = AutoCaptureToggleConfig.ShowDelayed(7000),
-                documentSide = DocumentSide.BACK,
-                documentType = DocumentType.PASSPORT,
-            )
-        )
+        viewModel.setDocumentScannerConfig(documentScannerConfig)
 
         setContent {
             SmartCaptureUiTheme {
@@ -116,8 +136,7 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
                             color = MaterialTheme.colorScheme.background,
                             shape = RectangleShape
                         )
-                        .safeContentPadding()
-                        .padding(16.dp),
+                        .safeContentPadding(),
                 ) {
                     if (isCameraOpen) {
                         DocumentCameraView(
@@ -129,6 +148,7 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
                         Column(
                             modifier = Modifier.Companion
                                 .fillMaxSize()
+                                .padding(16.dp)
                                 .background(MaterialTheme.colorScheme.background),
                             verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.Companion.CenterHorizontally
@@ -170,6 +190,7 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
                         Column(
                             modifier = Modifier.Companion
                                 .fillMaxSize()
+                                .padding(16.dp)
                                 .background(MaterialTheme.colorScheme.background),
                             verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.Companion.CenterHorizontally
@@ -190,7 +211,7 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
                                 ) {
                                     lifecycleScope.launch {
                                         buttonEnabled = false
-                                        openActivityCamera(context)
+                                        openActivityCamera(context, documentScannerConfig)
                                         delay(1500)
                                         buttonEnabled = true
                                     }
@@ -205,8 +226,8 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
         }
     }
 
-    private fun openActivityCamera(context: Context) {
-        val intent = DocumentCameraActivity.Companion.getIntent(context)
+    private fun openActivityCamera(context: Context, config: DocumentScannerConfig) {
+        val intent = DocumentCameraActivity.Companion.getIntent(context, config)
         activityResultLauncher.launch(intent)
     }
 
@@ -228,7 +249,7 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
                                 .show()
                         }
                     } else if (result is DocumentProcessingState.Failure) {
-                        Toast.makeText(this, "Error: " + result.message, Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Error: " + result.smartCaptureException?.message, Toast.LENGTH_LONG).show()
                     }
                 } else {
                     Toast.makeText(this, "Error: Result was null, this should not happen", Toast.LENGTH_LONG).show()
@@ -239,5 +260,10 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
 
             }
         }
+    }
+    companion object {
+        internal const val DOCUMENT_SIDE_KEY = "document-side-key"
+        internal const val DOCUMENT_AUTO_CAPTURE_KEY = "document-auto-capture-key"
+        internal const val DOCUMENT_TYPE_KEY = "document-type-key"
     }
 }

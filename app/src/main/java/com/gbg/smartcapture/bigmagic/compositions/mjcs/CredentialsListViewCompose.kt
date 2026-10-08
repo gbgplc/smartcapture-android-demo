@@ -86,9 +86,27 @@ fun CredentialRow(
 }
 
 @Suppress("unused")
-@Preview(showBackground = true)
+@Preview(name = "Portrait", widthDp = 411, heightDp = 891, showBackground = true)
 @Composable
-private fun Preview() {
+private fun PreviewPortrait() {
+    val credJson = """
+            { 
+                "username": "user", 
+                "password": "****", 
+                "baseUrl": "test" 
+            }        
+    """.trimIndent()
+    val stringSet = setOf(credJson)
+    val credentialSet: StateFlow<Set<String>> = MutableStateFlow(stringSet)
+
+    GBGPreviewView {
+        CredentialsListView(credentialSet.collectAsStateWithLifecycle())
+    }
+}
+
+@Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
+@Composable
+private fun PreviewLandscape() {
     val credJson = """
             { 
                 "username": "user", 

@@ -124,9 +124,17 @@ fun CredentialsView(
 }
 
 @Suppress("unused")
-@Preview(showBackground = true)
+@Preview(name = "Portrait", widthDp = 411, heightDp = 891, showBackground = true)
 @Composable
-private fun Preview() {
+private fun PreviewPortrait() {
+    GBGPreviewView {
+        CredentialsView()
+    }
+}
+
+@Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
+@Composable
+private fun PreviewLandscape() {
     GBGPreviewView {
         CredentialsView()
     }

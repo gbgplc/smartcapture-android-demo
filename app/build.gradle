@@ -23,6 +23,29 @@ android {
     composeOptions {
         kotlinCompilerExtensionVersion = compose_version
     }
+
+    testOptions {
+        animationsDisabled = true
+
+        //required so that Robolectric backed Compose tests can resolve string and drawable resources
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
+}
+
+//Unit tests only run for the debug build type. The Robolectric Compose tests launch the empty
+// ComponentActivity declared by ui-test-manifest, and in an application module a testImplementation
+// dependency's manifest is not merged into the unit test manifest, so the activity is only present
+// through the debugImplementation dependency. Adding that dependency to the release build types
+// would ship an exported test activity in distributed APKs, and the tests cover Compose layouts
+// that do not vary by build type, so the release variants would add no coverage.
+androidComponents {
+    beforeVariants(selector().all()) { variantBuilder ->
+        if (variantBuilder.buildType != "debug") {
+            variantBuilder.enableUnitTest = false
+        }
+    }
 }
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -44,7 +67,7 @@ dependencies {
     implementation 'com.squareup.moshi:moshi-kotlin:1.15.2'
 
     //Compose
-    implementation platform('androidx.compose:compose-bom:2023.03.00')
+    implementation platform("androidx.compose:compose-bom:$compose_bom_version")
     implementation 'androidx.activity:activity-compose:1.9.0'
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.ui:ui-graphics'
@@ -53,16 +76,18 @@ dependencies {
     implementation 'androidx.compose.runtime:runtime-livedata'
     implementation 'androidx.navigation:navigation-compose:2.7.7'
 
+    implementation 'com.gbg.smartcapture:journey:1.4.3'
+
     // MJCS
-    implementation 'com.gbg.smartcapture:mjcs:1.3.6'
+    implementation 'com.gbg.smartcapture:mjcs:1.4.3'
     implementation 'com.idscan.bento:logger:0.4'
 
     //GBG Dependencies
-    implementation 'com.gbg.smartcapture:commons:1.3.6'
-    implementation 'com.gbg.smartcapture:facecamera:1.3.6'
-    implementation 'com.gbg.smartcapture:ozone:1.3.6'
-    implementation 'com.gbg.smartcapture:ozoneui:1.3.6'
-    implementation 'com.gbg.smartcapture:documentcamera:1.3.6'
+    implementation 'com.gbg.smartcapture:commons:1.4.3'
+    implementation 'com.gbg.smartcapture:facecamera:1.4.3'
+    implementation 'com.gbg.smartcapture:ozone:1.4.3'
+    implementation 'com.gbg.smartcapture:ozoneui:1.4.3'
+    implementation 'com.gbg.smartcapture:documentcamera:1.4.3'
 
     //Innovolar
     implementation "com.readid:readid-ui-nfc:$readid_version"
@@ -72,9 +97,15 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-    androidTestImplementation platform('androidx.compose:compose-bom:2023.03.00')
-    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+    implementation platform("androidx.compose:compose-bom:$compose_bom_version")
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4:1.11.4'
     debugImplementation 'androidx.compose.ui:ui-tooling'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
 
+    //Compose UI tests (orientation parity), run on the JVM through Robolectric so that they are
+    //part of the normal build - matches documentcamera and journey.
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation platform("androidx.compose:compose-bom:$compose_bom_version")
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
+    testImplementation 'androidx.compose.ui:ui-test-manifest'
 }

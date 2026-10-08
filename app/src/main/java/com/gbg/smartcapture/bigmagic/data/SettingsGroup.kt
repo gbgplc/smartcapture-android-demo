@@ -7,7 +7,6 @@ data class SettingsGroup(
     val enableTokenAuth: StateFlow<Boolean>,
     val manualCaptureToggle: StateFlow<Boolean>,
     val enableScreenshots: StateFlow<Boolean>,
-    val enableTranslucentActivity: StateFlow<Boolean>,
 
     val enablePreScreenInjectionFront: StateFlow<Boolean>,
     val enablePreScreenInjectionBack: StateFlow<Boolean>,

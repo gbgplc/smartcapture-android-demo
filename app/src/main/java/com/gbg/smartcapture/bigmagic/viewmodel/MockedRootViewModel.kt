@@ -4,11 +4,10 @@ import com.gbg.smartcapture.bigmagic.data.SampleAppCredential
 import com.gbg.smartcapture.bigmagic.data.SettingsGroup
 import com.gbg.smartcapture.bigmagic.data.SettingsManualCaptureToggleDelayType
 import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
-import com.gbg.smartcapture.bigmagic.injections.Navigator
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyConfig
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyError
-import com.gbgroup.idscan.bento.enterprice.journey.Action
+import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyNavigatorComposable
 import com.gbgroup.idscan.bento.enterprice.response.ResponseJourney
 import com.gbgroup.idscan.bento.enterprice.response.data.JourneyDefinition
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +26,7 @@ class MockedRootViewModel: IRootViewModel {
 
     override val tokenState: StateFlow<String> = MutableStateFlow("").asStateFlow()
     override val generalBaseUrlState: StateFlow<String> = MutableStateFlow("").asStateFlow()
+    override val networkTimeoutSecondsState: StateFlow<Long> = MutableStateFlow(60L).asStateFlow()
     override val journeyCompleted: StateFlow<ResponseJourney?> = MutableStateFlow(null).asStateFlow()
     override val journeyError: StateFlow<CustomerJourneyError?> = MutableStateFlow(null).asStateFlow()
 
@@ -110,20 +110,8 @@ class MockedRootViewModel: IRootViewModel {
         return null
     }
 
-    override fun getNavigator(): Navigator {
-        return Navigator(object : NavigatorInjection {
-            override fun shouldInject(action: Action): Boolean {
-                return false
-            }
-
-            override fun shouldInjectLoading(): Boolean {
-                return false
-            }
-
-            override fun shouldInjectCancel(): Boolean {
-                return false
-            }
-        })
+    override fun getNavigator(): CustomerJourneyNavigatorComposable {
+        return CustomerJourneyNavigatorComposable()
     }
 
     override fun setManualCaptureToggleDelay(option: SettingsManualCaptureToggleDelayType) {
@@ -153,12 +141,14 @@ class MockedRootViewModel: IRootViewModel {
     override fun setGeneralBaseUrl(url: String) {
     }
 
+    override fun setNetworkTimeoutSeconds(seconds: Long) {
+    }
+
     override val settings: SettingsGroup
         get() = SettingsGroup(
             enableTokenAuth = MutableStateFlow(false).asStateFlow(),
             manualCaptureToggle = MutableStateFlow(false).asStateFlow(),
             enableScreenshots = MutableStateFlow(true).asStateFlow(),
-            enableTranslucentActivity = MutableStateFlow(false).asStateFlow(),
             enablePreScreenInjectionFront = MutableStateFlow(false).asStateFlow(),
             enablePreScreenInjectionBack = MutableStateFlow(true).asStateFlow(),
             enablePreScreenInjectionPassiveLiveness = MutableStateFlow(true).asStateFlow(),

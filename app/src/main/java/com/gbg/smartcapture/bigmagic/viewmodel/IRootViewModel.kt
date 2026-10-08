@@ -4,10 +4,10 @@ import com.gbg.smartcapture.bigmagic.data.SampleAppCredential
 import com.gbg.smartcapture.bigmagic.data.SettingsGroup
 import com.gbg.smartcapture.bigmagic.data.SettingsManualCaptureToggleDelayType
 import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
-import com.gbg.smartcapture.bigmagic.injections.Navigator
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyConfig
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyError
+import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyNavigatorComposable
 import com.gbgroup.idscan.bento.enterprice.response.ResponseJourney
 import com.gbgroup.idscan.bento.enterprice.response.data.JourneyDefinition
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +24,7 @@ interface IRootViewModel {
     val credentialSetState: StateFlow<Set<String>>
     val tokenState: StateFlow<String>
     val generalBaseUrlState: StateFlow<String>
+    val networkTimeoutSecondsState: StateFlow<Long>
     val manualCaptureToggleDelayState: StateFlow<SettingsManualCaptureToggleDelayType>
     val faceCameraMovementStrictnessState: StateFlow<FaceCameraSettingsBuilder.MovementStrictness>
     val selectedCredential: StateFlow<SampleAppCredential>
@@ -48,11 +49,12 @@ interface IRootViewModel {
     fun removeCredential(credential: SampleAppCredential): Boolean
     fun getJourneys()
     fun getJourneyConfig(): CustomerJourneyConfig?
-    fun getNavigator(): Navigator
+    fun getNavigator(): CustomerJourneyNavigatorComposable
     fun setManualCaptureToggleDelay(option: SettingsManualCaptureToggleDelayType)
     fun setMovementStrictness(option: FaceCameraSettingsBuilder.MovementStrictness)
     fun setToken(token: String)
     fun setGeneralBaseUrl(url: String)
+    fun setNetworkTimeoutSeconds(seconds: Long)
     fun setSettingSwitch(switch: SettingsSwitch, value: Boolean)
     val settings: SettingsGroup
 }

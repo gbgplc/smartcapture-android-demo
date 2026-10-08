@@ -1,22 +1,23 @@
 package com.gbg.smartcapture.bigmagic.viewmodel
 
 import android.app.Application
-import android.util.Log
 import android.widget.Toast
+import androidx.compose.runtime.Composable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.gbg.smartcapture.bigmagic.R
+import com.gbg.smartcapture.bigmagic.compositions.mjcs.SampleAppPrescreenView
 import com.gbg.smartcapture.bigmagic.data.CredentialStore
 import com.gbg.smartcapture.bigmagic.data.SampleAppCredential
 import com.gbg.smartcapture.bigmagic.data.SettingsDataStore
 import com.gbg.smartcapture.bigmagic.data.SettingsGroup
 import com.gbg.smartcapture.bigmagic.data.SettingsManualCaptureToggleDelayType
 import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
-import com.gbg.smartcapture.bigmagic.injections.Navigator
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyConfig
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyError
+import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyNavigatorComposable
 import com.gbg.smartcapture.mjcs.scanner.DocumentScannerConfig
 import com.gbgroup.idscan.bento.enterprice.Credentials
 import com.gbgroup.idscan.bento.enterprice.EnterpriseService
@@ -73,6 +74,12 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
         initialValue = ""
     )
 
+    override val networkTimeoutSecondsState: StateFlow<Long> = settingStore.getNetworkTimeoutSeconds().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(DATASTORE_SUBSCRIBE_TIMEOUT_MILLIS),
+        initialValue = SettingsDataStore.DEFAULT_NETWORK_TIMEOUT_SECONDS
+    )
+
     private val _selectedCredential: MutableStateFlow<SampleAppCredential> = MutableStateFlow(SampleAppCredential())
     override val selectedCredential: StateFlow<SampleAppCredential> = _selectedCredential
 
@@ -95,7 +102,6 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
         enableTokenAuth = getSettingSwitch(SettingsSwitch.ENABLE_TOKEN_AUTH),
         manualCaptureToggle = getSettingSwitch(SettingsSwitch.MANUAL_CAPTURE_TOGGLE),
         enableScreenshots = getSettingSwitch(SettingsSwitch.ENABLE_SCREENSHOTS),
-        enableTranslucentActivity = getSettingSwitch(SettingsSwitch.ENABLE_TRANSLUCENT_ACTIVITY),
 
         enablePreScreenInjectionFront = getSettingSwitch(SettingsSwitch.ENABLE_PRESCREEN_INJECTION_FRONT),
         enablePreScreenInjectionBack = getSettingSwitch(SettingsSwitch.ENABLE_PRESCREEN_INJECTION_BACK),
@@ -149,11 +155,6 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
         // clear journey after changing the credential so user must load again
         _journeyList.value = null
         _selectedJourney.value = null
-        //todo this would be a faster way of doing it, but might lead to some issues if the
-        // journeys fail to load or alongside tokens. Needs a bit more work to refine.
-//        if (isValidCredential()) {
-//            getJourneys()
-//        }
     }
 
     override fun isValidUrl(url: String): Boolean =
@@ -342,13 +343,13 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
         )
             .setJourneyDefinitionId(journeyDefinitionGUID)
             .setDocumentScannerConfig(docScannerConfig)
-            .setIsTranslucentActivity(settings.enableTranslucentActivity.value)
+            .setNetworkTimeoutSeconds(networkTimeoutSecondsState.value)
             .build()
 
         return config
     }
 
-    override fun getNavigator(): Navigator {
+    override fun getNavigator(): CustomerJourneyNavigatorComposable {
         // Call to open Customer Journey
 
         val frontside = settings.enablePreScreenInjectionFront.value
@@ -358,33 +359,27 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
         val passiveLiveness = settings.enablePreScreenInjectionPassiveLiveness.value
         val poa = settings.enablePreScreenInjectionAddressDocument.value
         val nfcScan = settings.enablePreScreenInjectionNfc.value
-        val loading = settings.enablePreScreenInjectionLoading.value
+        //todo should be expanded similarly to prescreen injections to offer options for every screen separately
+//        val loading = settings.enablePreScreenInjectionLoading.value
         val cancel = settings.enablePreScreenInjectionCancel.value
 
-        val injection = object : NavigatorInjection {
-            override fun shouldInject(action: Action): Boolean {
-                Log.i("NavigatorInjection", "shouldInject: $action")
-                return when (action) {
-                    is Action.FrontSide -> frontside
-                    is Action.BackSide -> backside
-                    is Action.Selfie -> selfie
-                    is Action.Liveness -> liveness
-                    is Action.PassiveLiveness -> passiveLiveness
-                    is Action.AddressDocument -> poa
-                    is Action.NfcScan -> nfcScan
-                    else -> false
-                }
-            }
+        val mutablePrescreenMap = mutableMapOf<Action, @Composable (proceedToNextStep: () -> Unit) -> Unit>()
 
-            override fun shouldInjectLoading(): Boolean {
-                return loading
-            }
+        if (frontside) mutablePrescreenMap[Action.FrontSide] = { it -> SampleAppPrescreenView("Document Front", it) }
+        if (backside) mutablePrescreenMap[Action.BackSide] = { it -> SampleAppPrescreenView("Document Back", it) }
+        if (selfie) mutablePrescreenMap[Action.Selfie] = { it -> SampleAppPrescreenView("Face Capture", it) }
+        if (liveness) mutablePrescreenMap[Action.Liveness] = { it -> SampleAppPrescreenView("Face Capture", it) }
+        if (passiveLiveness) mutablePrescreenMap[Action.PassiveLiveness] = { it -> SampleAppPrescreenView("Face Capture", it) }
+        if (poa) mutablePrescreenMap[Action.AddressDocument] = { it -> SampleAppPrescreenView("PoA Document", it) }
+        if (nfcScan) mutablePrescreenMap[Action.NfcScan] = { it -> SampleAppPrescreenView("NFC Scan Legacy", it) }
+        val nfcOzone = Action.NfcScan
+        nfcOzone.useOzone = true
+        if (nfcScan) mutablePrescreenMap[nfcOzone] = { it -> SampleAppPrescreenView("NFC Scan Ozone", it) }
 
-            override fun shouldInjectCancel(): Boolean {
-                return cancel
-            }
-        }
-        return Navigator(injection)
+        return CustomerJourneyNavigatorComposable(
+            showCancelConfirmationPrompt = cancel,
+            prescreenInjectionMap = mutablePrescreenMap.toMap()
+        )
     }
 
     override fun setManualCaptureToggleDelay(option: SettingsManualCaptureToggleDelayType) {
@@ -421,6 +416,12 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
     override fun setGeneralBaseUrl(url: String) {
         viewModelScope.launch {
             settingStore.setGeneralBaseUrl(url)
+        }
+    }
+
+    override fun setNetworkTimeoutSeconds(seconds: Long) {
+        viewModelScope.launch {
+            settingStore.setNetworkTimeoutSeconds(seconds)
         }
     }
 

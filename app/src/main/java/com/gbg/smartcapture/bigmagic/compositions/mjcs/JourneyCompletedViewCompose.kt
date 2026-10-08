@@ -9,10 +9,14 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gbg.smartcapture.bigmagic.R
 import com.gbg.smartcapture.bigmagic.compositions.bits.HeadingView
 import com.gbg.smartcapture.bigmagic.compositions.bits.ListDividerView
+import com.gbg.smartcapture.commons.compositions.GBGPreviewView
 import com.gbgroup.idscan.bento.enterprice.response.ResponseJourney
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
 fun JourneyCompletedView(
@@ -46,5 +50,34 @@ fun JourneyCompletedView(
                 Text(text = entry.key + ": " + entry.value)
             }
         }
+    }
+}
+
+private fun previewResponseJourney() = ResponseJourney(
+    journeyId = "Journey321",
+    highLevelResult = "Success"
+)
+
+@Suppress("unused")
+@Preview(name = "Portrait", widthDp = 411, heightDp = 891, showBackground = true)
+@Composable
+private fun PreviewPortrait() {
+    val journeyCompleted = MutableStateFlow<ResponseJourney?>(previewResponseJourney())
+    GBGPreviewView {
+        JourneyCompletedView(
+            journeyCompleted = journeyCompleted.collectAsStateWithLifecycle(),
+        )
+    }
+}
+
+@Suppress("unused")
+@Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
+@Composable
+private fun PreviewLandscape() {
+    val journeyCompleted = MutableStateFlow<ResponseJourney?>(previewResponseJourney())
+    GBGPreviewView {
+        JourneyCompletedView(
+            journeyCompleted = journeyCompleted.collectAsStateWithLifecycle(),
+        )
     }
 }

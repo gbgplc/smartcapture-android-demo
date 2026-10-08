@@ -1,5 +1,8 @@
 package com.gbg.smartcapture.bigmagic.data
 
+import androidx.annotation.Keep
+
+@Keep
 data class SampleAppCredential(
     val baseUrl: String = "",
     val username: String = "",

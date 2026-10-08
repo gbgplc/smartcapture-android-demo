@@ -3,6 +3,7 @@ package com.gbg.smartcapture.bigmagic.data
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +23,9 @@ class SettingsDataStore(private val context: Context) {
         )
         private val KEY_SETTINGS_TOKEN = stringPreferencesKey("SETTINGS_TOKEN_AUTH")
         private val KEY_SETTINGS_GENERAL_BASE_URL = stringPreferencesKey("SETTINGS_GENERAL_BASE_URL")
+        private val KEY_SETTINGS_NETWORK_TIMEOUT_SECONDS = longPreferencesKey("SETTINGS_NETWORK_TIMEOUT_SECONDS")
+
+        const val DEFAULT_NETWORK_TIMEOUT_SECONDS = 60L
     }
 
     fun getSwitchFlow(setting: SettingsSwitch): Flow<Boolean> =
@@ -77,6 +81,15 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setGeneralBaseUrl(url: String) {
         context.settingsDataStore.edit { prefs ->
             prefs[KEY_SETTINGS_GENERAL_BASE_URL] = url
+        }
+    }
+
+    fun getNetworkTimeoutSeconds(): Flow<Long> =
+        context.settingsDataStore.data.map { it[KEY_SETTINGS_NETWORK_TIMEOUT_SECONDS] ?: DEFAULT_NETWORK_TIMEOUT_SECONDS }
+
+    suspend fun setNetworkTimeoutSeconds(seconds: Long) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[KEY_SETTINGS_NETWORK_TIMEOUT_SECONDS] = seconds
         }
     }
 

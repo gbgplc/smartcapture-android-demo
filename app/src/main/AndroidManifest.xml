@@ -8,12 +8,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.SmartCaptureAndroid"
-        tools:targetApi="35">
-
+        tools:targetApi="36">
         <activity
             android:name=".activities.RootActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true"
-            android:screenOrientation="portrait"
             android:theme="@style/Theme.SmartCaptureAndroid">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -23,10 +22,13 @@
         </activity>
         <activity
             android:name=".activities.SampleAppDocumentCameraActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.SmartCaptureAndroid">
-        </activity>
+            android:theme="@style/Theme.SmartCaptureAndroid"/>
+        <activity
+            android:name=".activities.SampleAppAgnosticJourneyActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="true"
+            android:theme="@style/Theme.SmartCaptureAndroid"/>
     </application>
-
 </manifest>

@@ -119,9 +119,44 @@ fun ShowMessageView(message: String) {
 }
 
 @Suppress("unused")
-@Preview(showBackground = true)
+@Preview(name = "Portrait", widthDp = 411, heightDp = 891, showBackground = true)
 @Composable
-private fun Preview() {
+private fun PreviewPortrait() {
+    val journeyListLoading: StateFlow<Boolean> = MutableStateFlow(false)
+    val journeyList: StateFlow<List<JourneyDefinition>?> = MutableStateFlow(
+        listOf(
+            JourneyDefinition(
+                journeyDefinitionId = "1234-1234",
+                name = "Journey 1",
+                _channelType = 1,
+                _capturingMedia = 1,
+                lastUpdatedDateTime = "",
+                isActive = true,
+                stepList = listOf()
+            ),
+            JourneyDefinition(
+                journeyDefinitionId = "5678-5678",
+                name = "Driving Licence Front and Back",
+                _channelType = 1,
+                _capturingMedia = 1,
+                lastUpdatedDateTime = "",
+                isActive = true,
+                stepList = listOf()
+            )
+        )
+    )
+
+    GBGPreviewView {
+        JourneyListView(
+            journeyListLoading.collectAsStateWithLifecycle(),
+            journeyList.collectAsStateWithLifecycle()
+        )
+    }
+}
+
+@Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
+@Composable
+private fun PreviewLandscape() {
     val journeyListLoading: StateFlow<Boolean> = MutableStateFlow(false)
     val journeyList: StateFlow<List<JourneyDefinition>?> = MutableStateFlow(
         listOf(

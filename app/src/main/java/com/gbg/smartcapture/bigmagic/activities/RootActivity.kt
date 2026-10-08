@@ -58,6 +58,9 @@ import com.gbg.smartcapture.commons.SmartCaptureException
 import com.gbg.smartcapture.commons.compositions.GBGPreviewView
 import com.gbg.smartcapture.commons.gbgGetInsetPadding
 import com.gbg.smartcapture.commons.theme.SmartCaptureUiTheme
+import com.gbg.smartcapture.documentcamera.AutoCaptureToggleConfig
+import com.gbg.smartcapture.documentcamera.DocumentSide
+import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.FaceCameraActivity
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder.MovementStrictness
 import com.gbg.smartcapture.facecamera.models.FaceCameraResult
@@ -137,6 +140,7 @@ class RootActivity : ComponentActivity() {
         val journeyError = viewModel.journeyError.collectAsStateWithLifecycle()
         val token = viewModel.tokenState.collectAsStateWithLifecycle()
         val generalBaseUrl = viewModel.generalBaseUrlState.collectAsStateWithLifecycle()
+        val networkTimeoutSeconds = viewModel.networkTimeoutSecondsState.collectAsStateWithLifecycle()
 
         val insetPadding = LocalLayoutDirection.current.gbgGetInsetPadding()
         Column (
@@ -161,6 +165,7 @@ class RootActivity : ComponentActivity() {
                             onOzoneMrz = ::onOzoneMrz,
                             onOzoneManual = ::onOzoneManual,
                             onMJCSJourney = ::onMJCSJourney,
+                            onAgnosticJourney = ::onAgnosticJourney,
                             onSettings = ::onSettings
                         )
                     }
@@ -169,11 +174,13 @@ class RootActivity : ComponentActivity() {
                             viewModel = viewModel,
                             tokenState = token,
                             generalBaseUrlState = generalBaseUrl,
+                            networkTimeoutSecondsState = networkTimeoutSeconds,
                             onCheckedChange = ::settingsChecked,
                             onManualCaptureToggleDelayChange = ::onManualCaptureToggleDelayChange,
                             onMovementStrictnessChange = ::onMovementStrictnessChange,
                             onTokenChange = ::onTokenChange,
-                            onBaseUrlChange = :: onGeneralBaseUrlChange
+                            onBaseUrlChange = :: onGeneralBaseUrlChange,
+                            onNetworkTimeoutSecondsChange = ::onNetworkTimeoutSecondsChange
                         )
                     }
                     composable(NavigationItem.OzoneManualInputScreen.route) {
@@ -282,6 +289,10 @@ class RootActivity : ComponentActivity() {
         viewModel.setGeneralBaseUrl(url)
     }
 
+    private fun onNetworkTimeoutSecondsChange(seconds: Long) {
+        viewModel.setNetworkTimeoutSeconds(seconds)
+    }
+
     private fun settingsChecked(
         settingsSwitch: SettingsSwitch,
         value: Boolean
@@ -359,7 +370,22 @@ class RootActivity : ComponentActivity() {
     }
 
     private fun onDocumentCamera() {
-        val intent = Intent(this, SampleAppDocumentCameraActivity::class.java)
+        val manualCaptureSetting: AutoCaptureToggleConfig = if (viewModel.settings.manualCaptureToggle.value) {
+            val captureButtonAppearTime: Long = viewModel.manualCaptureToggleDelayState.value.valueMillis
+            if (captureButtonAppearTime > 0) {
+                AutoCaptureToggleConfig.ShowDelayed(captureButtonAppearTime)
+            } else {
+                AutoCaptureToggleConfig.Show
+            }
+        } else {
+            AutoCaptureToggleConfig.Hide
+        }
+        val intent = Intent(this, SampleAppDocumentCameraActivity::class.java).apply {
+            putExtra(SampleAppDocumentCameraActivity.DOCUMENT_AUTO_CAPTURE_KEY, manualCaptureSetting)
+            //todo this could be configured via settings
+            putExtra(SampleAppDocumentCameraActivity.DOCUMENT_SIDE_KEY, DocumentSide.UNSPECIFIED)
+            putExtra(SampleAppDocumentCameraActivity.DOCUMENT_TYPE_KEY, DocumentType.UNDEFINED)
+        }
         startActivity(intent)
     }
 
@@ -437,6 +463,7 @@ class RootActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    //MARK "Start MJCS Journeys"
     private fun onStartJourney() {
         if (!viewModel.isValidCredential()) {
             Toast.makeText(this, R.string.credential_unselected_or_invalid, Toast.LENGTH_SHORT).show()
@@ -471,6 +498,11 @@ class RootActivity : ComponentActivity() {
 
     private fun onMJCSJourney() {
         navController.navigate(NavigationItem.CredentialsOptionsScreen.route)
+    }
+
+    private fun onAgnosticJourney() {
+        val intent = Intent(this, SampleAppAgnosticJourneyActivity::class.java)
+        startActivity(intent)
     }
 
     private fun onFaceCamera() {

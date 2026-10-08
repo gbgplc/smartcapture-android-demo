@@ -3,7 +3,10 @@ buildscript {
     ext {
         kotlin_version = '2.2.21'
         compose_version = '1.5.14'
-        lottie_version = '6.7.1'
+        compose_bom_version = '2025.03.01'
+        //compose-ui version used by the tooling and test artifacts, which sit outside the BOM and
+        // must agree with each other or they fail at runtime.
+        compose_ui_test_version = '1.10.0'
         camerax_version = '1.5.3'
         iad_version = '2.5.1'
         readid_version = '4.125.0'

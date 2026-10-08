@@ -60,6 +60,7 @@
     <string name="sample_app_label_total_frame_count">Total Frame Count</string>
     <string name="sample_app_label_has_disabled_autocapture">Has Disabled AutoCapture</string>
     <string name="sample_app_label_capture_duration_sec">Capture Duration (sec)</string>
+    <string name="agnostic_journey_button">Agnostic Journey</string>
     <string name="mjcs_journey_button">MJCS Journey</string>
     <string name="mjcs_add_credential_button">Add Credentials</string>
     <string name="mjcs_remove_credential_button">Remove Credentials</string>
@@ -103,6 +104,7 @@
     <string name="settings_enable_loading">Enable Loading</string>
     <string name="settings_enable_cancel">Enable Cancel</string>
     <string name="settings_enable_translucent_activity">Enable Translucent Activity</string>
+    <string name="settings_network_timeout">Network Timeout (Seconds)</string>
     <string name="prescreen_injection_title">Prescreen Injection</string>
     <string name="setting_manual_capture_toggle_delay_always_on">Always On</string>
     <string name="setting_manual_capture_toggle_delay_5_seconds">5 Seconds</string>
@@ -122,4 +124,11 @@
     <string name="customer_journey_check_token_settings">Token is required Please check settings</string>
     <string name="settings_invalid_token">Invalid token Please check settings</string>
     <string name="settings_invalid_base_url">Invalid base URL Please check settings</string>
+    <string name="settings_invalid_network_timeout">Invalid timeout, must be a whole number of seconds</string>
+    <string name="sample_prescreen_title">Sample Prescreen for the %1$s step</string>
+    <string name="sample_prescreen_body">This can be used to present instructions or clarifying info to a user in order to better prepare them to succeed at completing the next step.</string>
+    <string name="sample_prescreen_continue">Continue</string>
+    <string name="journeys_label">Journeys</string>
+    <string name="components_label">Components</string>
+    <string name="extras_label">Extras</string>
 </resources>

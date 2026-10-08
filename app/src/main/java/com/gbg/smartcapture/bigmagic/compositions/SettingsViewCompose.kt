@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,22 +38,25 @@ import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
+private const val NETWORK_TIMEOUT_MAX_LENGTH = 4
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsView(
     viewModel: IRootViewModel,
     tokenState: androidx.compose.runtime.State<String>,
     generalBaseUrlState: androidx.compose.runtime.State<String>,
+    networkTimeoutSecondsState: androidx.compose.runtime.State<Long>,
     onCheckedChange: (settingsSwitch: SettingsSwitch, value: Boolean) -> Unit = { _, _ -> },
     onManualCaptureToggleDelayChange: (value: SettingsManualCaptureToggleDelayType) -> Unit = { _ -> },
     onMovementStrictnessChange: (value: FaceCameraSettingsBuilder.MovementStrictness) -> Unit = { _ -> },
     onTokenChange: (value: String) -> Unit = { _ -> },
     onBaseUrlChange: (value: String) -> Unit = { _ -> },
+    onNetworkTimeoutSecondsChange: (value: Long) -> Unit = { _ -> },
 ) {
     val enableTokenAuth = viewModel.settings.enableTokenAuth.collectAsStateWithLifecycle()
     val enableManualCaptureToggle = viewModel.settings.manualCaptureToggle.collectAsStateWithLifecycle()
     val enableScreenshots = viewModel.settings.enableScreenshots.collectAsStateWithLifecycle()
-    val enableTranslucent = viewModel.settings.enableTranslucentActivity.collectAsStateWithLifecycle()
     val enablePreScreenInjectionFront = viewModel.settings.enablePreScreenInjectionFront.collectAsStateWithLifecycle()
     val enablePreScreenInjectionBack = viewModel.settings.enablePreScreenInjectionBack.collectAsStateWithLifecycle()
     val enablePreScreenInjectionPassiveLiveness = viewModel.settings.enablePreScreenInjectionPassiveLiveness.collectAsStateWithLifecycle()
@@ -64,6 +69,7 @@ fun SettingsView(
     val movementStrictnessSelected = viewModel.faceCameraMovementStrictnessState.collectAsStateWithLifecycle()
     var token by remember { mutableStateOf(tokenState.value) }
     var baseUrl by remember { mutableStateOf(generalBaseUrlState.value) }
+    var networkTimeoutSeconds by remember { mutableStateOf(networkTimeoutSecondsState.value.toString()) }
 
     Column(
         horizontalAlignment = Alignment.Start,
@@ -118,6 +124,29 @@ fun SettingsView(
             Spacer(modifier = Modifier.padding(vertical = 10.dp))
         }
 
+        TextField(
+            value = networkTimeoutSeconds,
+            onValueChange = { newValue ->
+                val filtered = newValue.filter { it.isDigit() }.take(NETWORK_TIMEOUT_MAX_LENGTH)
+                networkTimeoutSeconds = filtered
+                filtered.toLongOrNull()?.let { onNetworkTimeoutSecondsChange(it) }
+            },
+            label = {
+                if (networkTimeoutSeconds.toLongOrNull() != null) {
+                    Text(stringResource(R.string.settings_network_timeout))
+                } else {
+                    Text(
+                        text = stringResource(R.string.settings_invalid_network_timeout),
+                        color = Color.Red
+                    )
+                }
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.padding(vertical = 10.dp))
+
         ListDividerView()
 
         //todo these currently only affect MJCS, should have it affect the sample app
@@ -139,11 +168,6 @@ fun SettingsView(
         SettingSwitchRow(
             settingsSwitch = SettingsSwitch.ENABLE_SCREENSHOTS,
             checked = enableScreenshots.value,
-            onCheckedChange = onCheckedChange
-        )
-        SettingSwitchRow(
-            settingsSwitch = SettingsSwitch.ENABLE_TRANSLUCENT_ACTIVITY,
-            checked = enableTranslucent.value,
             onCheckedChange = onCheckedChange
         )
 
@@ -208,16 +232,34 @@ fun SettingsView(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Portrait", widthDp = 411, heightDp = 891, showBackground = true)
 @Composable
-private fun Preview() {
+private fun PreviewPortrait() {
     val token: StateFlow<String> = MutableStateFlow("1234")
     val baseUrl: StateFlow<String> = MutableStateFlow("https://")
+    val networkTimeoutSeconds: StateFlow<Long> = MutableStateFlow(60L)
     GBGPreviewView {
         SettingsView(
             MockedRootViewModel(),
             token.collectAsStateWithLifecycle(),
-            baseUrl.collectAsStateWithLifecycle()
+            baseUrl.collectAsStateWithLifecycle(),
+            networkTimeoutSeconds.collectAsStateWithLifecycle()
+        )
+    }
+}
+
+@Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
+@Composable
+private fun PreviewLandscape() {
+    val token: StateFlow<String> = MutableStateFlow("1234")
+    val baseUrl: StateFlow<String> = MutableStateFlow("https://")
+    val networkTimeoutSeconds: StateFlow<Long> = MutableStateFlow(60L)
+    GBGPreviewView {
+        SettingsView(
+            MockedRootViewModel(),
+            token.collectAsStateWithLifecycle(),
+            baseUrl.collectAsStateWithLifecycle(),
+            networkTimeoutSeconds.collectAsStateWithLifecycle()
         )
     }
 }

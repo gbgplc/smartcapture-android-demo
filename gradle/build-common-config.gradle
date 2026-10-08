@@ -7,7 +7,7 @@ android {
 
     defaultConfig {
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode deployVersionCode.toInteger()
         versionName deployVersionName
 
@@ -37,13 +37,16 @@ android {
             //this is false to not minify the libraries as this can cause class name clashes. The
             // app gradle overrides this and enabled minification at an app level.
             minifyEnabled = false
+            buildConfigField("boolean", "INJECTION_ATTACK_DETECTION_ENABLED", "false")
         }
         releaseNoSigning {
             initWith release
             signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "INJECTION_ATTACK_DETECTION_ENABLED", "false")
         }
         debug {
             minifyEnabled = false
+            buildConfigField("boolean", "INJECTION_ATTACK_DETECTION_ENABLED", "true")
         }
     }
     compileOptions {
