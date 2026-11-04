@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -93,6 +95,7 @@ internal fun MJCSLaunchScreenPortrait(
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(8.dp)
     ) {
         HeadingView(R.string.manage_credentials_title)
@@ -147,7 +150,8 @@ internal fun MJCSLaunchScreenPortrait(
 
 /**
  * Landscape layout: credential management on the left, journey selection and the settings/start
- * actions on the right, so every button is visible with no scrolling.
+ * actions on the right, so every button is visible with no scrolling on a typical phone. Each side
+ * scrolls on its own for shorter windows.
  */
 @Composable
 internal fun MJCSLaunchScreenLandscape(
@@ -163,7 +167,10 @@ internal fun MJCSLaunchScreenLandscape(
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         Column(
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -188,7 +195,10 @@ internal fun MJCSLaunchScreenLandscape(
         }
 
         Column(
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {

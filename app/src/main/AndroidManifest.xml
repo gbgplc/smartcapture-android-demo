@@ -26,6 +26,11 @@
             android:exported="true"
             android:theme="@style/Theme.SmartCaptureAndroid"/>
         <activity
+            android:name=".activities.SampleAppOzoneMrzActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.SmartCaptureAndroid"/>
+        <activity
             android:name=".activities.SampleAppAgnosticJourneyActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true"

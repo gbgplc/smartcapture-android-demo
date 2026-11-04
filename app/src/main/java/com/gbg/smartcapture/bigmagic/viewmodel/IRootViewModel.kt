@@ -4,6 +4,8 @@ import com.gbg.smartcapture.bigmagic.data.SampleAppCredential
 import com.gbg.smartcapture.bigmagic.data.SettingsGroup
 import com.gbg.smartcapture.bigmagic.data.SettingsManualCaptureToggleDelayType
 import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
+import com.gbg.smartcapture.documentcamera.DocumentSide
+import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyConfig
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyError
@@ -27,6 +29,8 @@ interface IRootViewModel {
     val networkTimeoutSecondsState: StateFlow<Long>
     val manualCaptureToggleDelayState: StateFlow<SettingsManualCaptureToggleDelayType>
     val faceCameraMovementStrictnessState: StateFlow<FaceCameraSettingsBuilder.MovementStrictness>
+    val documentCameraDocumentTypeState: StateFlow<DocumentType>
+    val documentCameraDocumentSideState: StateFlow<DocumentSide>
     val selectedCredential: StateFlow<SampleAppCredential>
     val journeyListLoading: StateFlow<Boolean>
     val journeyList: StateFlow<List<JourneyDefinition>?>
@@ -52,6 +56,8 @@ interface IRootViewModel {
     fun getNavigator(): CustomerJourneyNavigatorComposable
     fun setManualCaptureToggleDelay(option: SettingsManualCaptureToggleDelayType)
     fun setMovementStrictness(option: FaceCameraSettingsBuilder.MovementStrictness)
+    fun setDocumentCameraDocumentType(option: DocumentType)
+    fun setDocumentCameraDocumentSide(option: DocumentSide)
     fun setToken(token: String)
     fun setGeneralBaseUrl(url: String)
     fun setNetworkTimeoutSeconds(seconds: Long)

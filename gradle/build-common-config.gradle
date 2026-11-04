@@ -37,12 +37,12 @@ android {
             //this is false to not minify the libraries as this can cause class name clashes. The
             // app gradle overrides this and enabled minification at an app level.
             minifyEnabled = false
-            buildConfigField("boolean", "INJECTION_ATTACK_DETECTION_ENABLED", "false")
+            buildConfigField("boolean", "INJECTION_ATTACK_DETECTION_ENABLED", "true")
         }
         releaseNoSigning {
             initWith release
             signingConfig = signingConfigs.getByName("debug")
-            buildConfigField("boolean", "INJECTION_ATTACK_DETECTION_ENABLED", "false")
+            buildConfigField("boolean", "INJECTION_ATTACK_DETECTION_ENABLED", "true")
         }
         debug {
             minifyEnabled = false

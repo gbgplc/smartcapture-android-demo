@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,19 +36,23 @@ import java.lang.ref.WeakReference
 
 /**
  * Picks the layout that fits the space available.
+ *
+ * @param mrzFields the MRZ returned with an MRZ document capture, listed below the metadata when
+ * present
  */
 @Composable
 fun DocumentCameraResultView(
     resultBytes: ByteArray,
     previewBitmap: Bitmap?,
     metadata: DocumentProcessingMetadata?,
+    mrzFields: Map<String, String>?,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
-            DocumentCameraResultViewLandscape(resultBytes, previewBitmap, metadata)
+            DocumentCameraResultViewLandscape(resultBytes, previewBitmap, metadata, mrzFields)
         } else {
-            DocumentCameraResultViewPortrait(resultBytes, previewBitmap, metadata)
+            DocumentCameraResultViewPortrait(resultBytes, previewBitmap, metadata, mrzFields)
         }
     }
 }
@@ -60,6 +66,7 @@ internal fun DocumentCameraResultViewPortrait(
     resultBytes: ByteArray,
     previewBitmap: Bitmap?,
     metadata: DocumentProcessingMetadata?,
+    mrzFields: Map<String, String>?,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -70,12 +77,12 @@ internal fun DocumentCameraResultViewPortrait(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         DownloadButton(resultBytes)
-        HorizontalDivider()
-        MetadataList(metadata)
         previewBitmap?.let {
             HorizontalDivider()
             PreviewImage(it, modifier = Modifier.fillMaxSize())
         }
+        MetadataList(metadata)
+        MrzList(mrzFields)
     }
 }
 
@@ -88,6 +95,7 @@ internal fun DocumentCameraResultViewLandscape(
     resultBytes: ByteArray,
     previewBitmap: Bitmap?,
     metadata: DocumentProcessingMetadata?,
+    mrzFields: Map<String, String>?,
     modifier: Modifier = Modifier
 ) {
     Row(modifier = modifier.fillMaxSize()) {
@@ -113,6 +121,7 @@ internal fun DocumentCameraResultViewLandscape(
             DownloadButton(resultBytes)
             HorizontalDivider()
             MetadataList(metadata)
+            MrzList(mrzFields)
         }
     }
 }
@@ -137,6 +146,12 @@ private fun MetadataList(metadata: DocumentProcessingMetadata?) {
     metadata?.let {
         Box(modifier = Modifier.testTag(SampleAppTestTags.DOCUMENT_RESULT_METADATA_LIST)) {
             Column {
+                HorizontalDivider()
+                Text(
+                    text = stringResource(R.string.metadata_label_results_screen),
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                    color = MaterialTheme.colorScheme.onBackground
+                )
                 HorizontalDivider()
                 ResultEntryView(
                     stringResource(R.string.sample_app_label_blurry_frame_count),
@@ -184,6 +199,26 @@ private fun MetadataList(metadata: DocumentProcessingMetadata?) {
 }
 
 @Composable
+private fun MrzList(mrzFields: Map<String, String>?) {
+    mrzFields?.let {
+        Box(modifier = Modifier.testTag(SampleAppTestTags.DOCUMENT_RESULT_MRZ_LIST)) {
+            Column {
+                HorizontalDivider()
+                Text(
+                    text = stringResource(R.string.mrz_label_results_screen),
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                HorizontalDivider()
+                it.forEach { (label, value) ->
+                    ResultEntryView(label, value)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun PreviewImage(bitmap: Bitmap, modifier: Modifier = Modifier) {
     Image(
         modifier = modifier
@@ -205,6 +240,13 @@ private fun previewMetadata() = DocumentProcessingMetadata(
     processedFrameCount = 30
 )
 
+private fun previewMrzFields() = mapOf(
+    "DocumentNumber" to "123456789",
+    "Surname" to "SMITH",
+    "GivenNames" to "OLIVIA",
+    "BirthDate" to "891221"
+)
+
 @Suppress("unused")
 @Preview(name = "Portrait", widthDp = 411, heightDp = 891, showBackground = true)
 @Composable
@@ -213,7 +255,8 @@ private fun PreviewPortrait() {
         DocumentCameraResultView(
             resultBytes = ByteArray(0),
             previewBitmap = Bitmap.createBitmap(320, 240, Bitmap.Config.ARGB_8888),
-            metadata = previewMetadata()
+            metadata = previewMetadata(),
+            mrzFields = previewMrzFields()
         )
     }
 }
@@ -226,7 +269,8 @@ private fun PreviewLandscape() {
         DocumentCameraResultView(
             resultBytes = ByteArray(0),
             previewBitmap = Bitmap.createBitmap(320, 240, Bitmap.Config.ARGB_8888),
-            metadata = previewMetadata()
+            metadata = previewMetadata(),
+            mrzFields = previewMrzFields()
         )
     }
 }

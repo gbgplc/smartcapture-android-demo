@@ -40,6 +40,10 @@
     <string name="user_cancelled_ozone">User cancelled Ozone.</string>
     <string name="user_cancelled_document_capture">User cancelled Document Capture.</string>
     <string name="user_cancelled_face_capture">User cancelled Face Capture.</string>
+    <string name="user_cancelled_mrz_capture">User cancelled MRZ capture.</string>
+    <string name="ozone_mrz_missing_fields">The MRZ that was read is missing: %1$s</string>
+    <string name="ozone_mrz_scan_again_button">Scan again</string>
+    <string name="error_code_and_message">%1$s\n\n%2$s</string>
 
 <!--    Document Result Screen-->
     <string name="sample_app_download">Download</string>
@@ -93,6 +97,8 @@
     <string name="settings_enable_token_auth">Enable Token Authentication</string>
     <string name="settings_manual_capture_toggle">Manual Capture Toggle</string>
     <string name="settings_manual_capture_toggle_delay">Manual Capture Toggle Delay</string>
+    <string name="settings_document_camera_document_type">Document Camera Document Type</string>
+    <string name="settings_document_camera_document_side">Document Camera Document Side</string>
     <string name="settings_face_movement_strictness">Face Detector Movement Strictness</string>
     <string name="settings_enable_screenshots">Enable Screenshots</string>
     <string name="settings_enable_front_side">Enable Front Side</string>
@@ -131,4 +137,6 @@
     <string name="journeys_label">Journeys</string>
     <string name="components_label">Components</string>
     <string name="extras_label">Extras</string>
+    <string name="metadata_label_results_screen">Metadata</string>
+    <string name="mrz_label_results_screen">MRZ OCR</string>
 </resources>

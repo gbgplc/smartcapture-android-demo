@@ -62,8 +62,8 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
 
-    implementation 'androidx.datastore:datastore-preferences:1.2.0'
-    implementation 'androidx.datastore:datastore-preferences-core:1.2.0'
+    implementation 'androidx.datastore:datastore-preferences:1.2.1'
+    implementation 'androidx.datastore:datastore-preferences-core:1.2.1'
     implementation 'com.squareup.moshi:moshi-kotlin:1.15.2'
 
     //Compose
@@ -76,18 +76,18 @@ dependencies {
     implementation 'androidx.compose.runtime:runtime-livedata'
     implementation 'androidx.navigation:navigation-compose:2.7.7'
 
-    implementation 'com.gbg.smartcapture:journey:1.4.3'
+    implementation 'com.gbg.smartcapture:journey:1.4.4'
 
     // MJCS
-    implementation 'com.gbg.smartcapture:mjcs:1.4.3'
+    implementation 'com.gbg.smartcapture:mjcs:1.4.4'
     implementation 'com.idscan.bento:logger:0.4'
 
     //GBG Dependencies
-    implementation 'com.gbg.smartcapture:commons:1.4.3'
-    implementation 'com.gbg.smartcapture:facecamera:1.4.3'
-    implementation 'com.gbg.smartcapture:ozone:1.4.3'
-    implementation 'com.gbg.smartcapture:ozoneui:1.4.3'
-    implementation 'com.gbg.smartcapture:documentcamera:1.4.3'
+    implementation 'com.gbg.smartcapture:commons:1.4.4'
+    implementation 'com.gbg.smartcapture:facecamera:1.4.4'
+    implementation 'com.gbg.smartcapture:ozone:1.4.4'
+    implementation 'com.gbg.smartcapture:ozoneui:1.4.4'
+    implementation 'com.gbg.smartcapture:documentcamera:1.4.4'
 
     //Innovolar
     implementation "com.readid:readid-ui-nfc:$readid_version"

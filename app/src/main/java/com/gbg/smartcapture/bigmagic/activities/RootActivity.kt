@@ -59,8 +59,6 @@ import com.gbg.smartcapture.commons.compositions.GBGPreviewView
 import com.gbg.smartcapture.commons.gbgGetInsetPadding
 import com.gbg.smartcapture.commons.theme.SmartCaptureUiTheme
 import com.gbg.smartcapture.documentcamera.AutoCaptureToggleConfig
-import com.gbg.smartcapture.documentcamera.DocumentSide
-import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.FaceCameraActivity
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder.MovementStrictness
 import com.gbg.smartcapture.facecamera.models.FaceCameraResult
@@ -178,6 +176,8 @@ class RootActivity : ComponentActivity() {
                             onCheckedChange = ::settingsChecked,
                             onManualCaptureToggleDelayChange = ::onManualCaptureToggleDelayChange,
                             onMovementStrictnessChange = ::onMovementStrictnessChange,
+                            onDocumentTypeChange = viewModel::setDocumentCameraDocumentType,
+                            onDocumentSideChange = viewModel::setDocumentCameraDocumentSide,
                             onTokenChange = ::onTokenChange,
                             onBaseUrlChange = :: onGeneralBaseUrlChange,
                             onNetworkTimeoutSecondsChange = ::onNetworkTimeoutSecondsChange
@@ -301,7 +301,14 @@ class RootActivity : ComponentActivity() {
     }
 
     private fun onOzoneMrz() {
-        Toast.makeText(this, "Ozone with MRZ reading is not yet added.", Toast.LENGTH_SHORT).show()
+        val intent = Intent(this, SampleAppOzoneMrzActivity::class.java).apply {
+            putExtra(SampleAppOzoneMrzActivity.AUTO_CAPTURE_KEY, autoCaptureToggleConfigFromSettings())
+            putExtra(
+                SampleAppOzoneMrzActivity.DOCUMENT_SIDE_KEY,
+                viewModel.documentCameraDocumentSideState.value
+            )
+        }
+        startActivity(intent)
     }
 
     private fun onOzoneManual() {
@@ -369,8 +376,8 @@ class RootActivity : ComponentActivity() {
         }
     }
 
-    private fun onDocumentCamera() {
-        val manualCaptureSetting: AutoCaptureToggleConfig = if (viewModel.settings.manualCaptureToggle.value) {
+    private fun autoCaptureToggleConfigFromSettings(): AutoCaptureToggleConfig =
+        if (viewModel.settings.manualCaptureToggle.value) {
             val captureButtonAppearTime: Long = viewModel.manualCaptureToggleDelayState.value.valueMillis
             if (captureButtonAppearTime > 0) {
                 AutoCaptureToggleConfig.ShowDelayed(captureButtonAppearTime)
@@ -380,11 +387,21 @@ class RootActivity : ComponentActivity() {
         } else {
             AutoCaptureToggleConfig.Hide
         }
+
+    private fun onDocumentCamera() {
         val intent = Intent(this, SampleAppDocumentCameraActivity::class.java).apply {
-            putExtra(SampleAppDocumentCameraActivity.DOCUMENT_AUTO_CAPTURE_KEY, manualCaptureSetting)
-            //todo this could be configured via settings
-            putExtra(SampleAppDocumentCameraActivity.DOCUMENT_SIDE_KEY, DocumentSide.UNSPECIFIED)
-            putExtra(SampleAppDocumentCameraActivity.DOCUMENT_TYPE_KEY, DocumentType.UNDEFINED)
+            putExtra(
+                SampleAppDocumentCameraActivity.DOCUMENT_AUTO_CAPTURE_KEY,
+                autoCaptureToggleConfigFromSettings()
+            )
+            putExtra(
+                SampleAppDocumentCameraActivity.DOCUMENT_SIDE_KEY,
+                viewModel.documentCameraDocumentSideState.value
+            )
+            putExtra(
+                SampleAppDocumentCameraActivity.DOCUMENT_TYPE_KEY,
+                viewModel.documentCameraDocumentTypeState.value
+            )
         }
         startActivity(intent)
     }

@@ -34,6 +34,8 @@ import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
 import com.gbg.smartcapture.bigmagic.viewmodel.IRootViewModel
 import com.gbg.smartcapture.bigmagic.viewmodel.MockedRootViewModel
 import com.gbg.smartcapture.commons.compositions.GBGPreviewView
+import com.gbg.smartcapture.documentcamera.DocumentSide
+import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +52,8 @@ fun SettingsView(
     onCheckedChange: (settingsSwitch: SettingsSwitch, value: Boolean) -> Unit = { _, _ -> },
     onManualCaptureToggleDelayChange: (value: SettingsManualCaptureToggleDelayType) -> Unit = { _ -> },
     onMovementStrictnessChange: (value: FaceCameraSettingsBuilder.MovementStrictness) -> Unit = { _ -> },
+    onDocumentTypeChange: (value: DocumentType) -> Unit = { _ -> },
+    onDocumentSideChange: (value: DocumentSide) -> Unit = { _ -> },
     onTokenChange: (value: String) -> Unit = { _ -> },
     onBaseUrlChange: (value: String) -> Unit = { _ -> },
     onNetworkTimeoutSecondsChange: (value: Long) -> Unit = { _ -> },
@@ -57,6 +61,8 @@ fun SettingsView(
     val enableTokenAuth = viewModel.settings.enableTokenAuth.collectAsStateWithLifecycle()
     val enableManualCaptureToggle = viewModel.settings.manualCaptureToggle.collectAsStateWithLifecycle()
     val enableScreenshots = viewModel.settings.enableScreenshots.collectAsStateWithLifecycle()
+    val documentTypeSelected = viewModel.documentCameraDocumentTypeState.collectAsStateWithLifecycle()
+    val documentSideSelected = viewModel.documentCameraDocumentSideState.collectAsStateWithLifecycle()
     val enablePreScreenInjectionFront = viewModel.settings.enablePreScreenInjectionFront.collectAsStateWithLifecycle()
     val enablePreScreenInjectionBack = viewModel.settings.enablePreScreenInjectionBack.collectAsStateWithLifecycle()
     val enablePreScreenInjectionPassiveLiveness = viewModel.settings.enablePreScreenInjectionPassiveLiveness.collectAsStateWithLifecycle()
@@ -148,6 +154,25 @@ fun SettingsView(
         Spacer(modifier = Modifier.padding(vertical = 10.dp))
 
         ListDividerView()
+
+        TitledDropdown(
+            title = stringResource(R.string.settings_document_camera_document_type),
+            items = DocumentType.entries.toList(),
+            selectedItem = documentTypeSelected.value,
+            onItemSelected = onDocumentTypeChange,
+            itemLabel = {
+                it.name
+            },
+        )
+        TitledDropdown(
+            title = stringResource(R.string.settings_document_camera_document_side),
+            items = DocumentSide.entries.toList(),
+            selectedItem = documentSideSelected.value,
+            onItemSelected = onDocumentSideChange,
+            itemLabel = {
+                it.name
+            },
+        )
 
         //todo these currently only affect MJCS, should have it affect the sample app
         // document camera too.

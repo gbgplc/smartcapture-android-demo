@@ -109,6 +109,7 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
                 val isCameraOpen by viewModel.isCameraOpen.collectAsStateWithLifecycle()
                 val bytes by viewModel.capturedBytes.collectAsStateWithLifecycle()
                 val preview by viewModel.previewBitmap.collectAsStateWithLifecycle()
+                val mrzFields by viewModel.capturedMrzFields.collectAsStateWithLifecycle()
                 val error by viewModel.error.collectAsStateWithLifecycle()
 
                 val context = LocalContext.current
@@ -183,7 +184,8 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
                             DocumentCameraResultView(
                                 it,
                                 preview,
-                                viewModel.documentProcessingMetadata
+                                viewModel.documentProcessingMetadata,
+                                mrzFields
                             )
                         }
                     } else {

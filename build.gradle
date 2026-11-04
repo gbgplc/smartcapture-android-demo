@@ -10,7 +10,7 @@ buildscript {
         camerax_version = '1.5.3'
         iad_version = '2.5.1'
         readid_version = '4.125.0'
-        stickman_version = '1.100.2'
+        stickman_version = '1.106.1'
 
         //mjcs only
         jacocoVersion = '0.8.1'
@@ -18,7 +18,7 @@ buildscript {
 
     dependencies {
         classpath 'com.github.skhatri:gradle-s3-plugin:1.0.6'
-        classpath 'joda-time:joda-time:2.10.1'
+        classpath 'joda-time:joda-time:2.15.0'
         classpath 'com.android.tools.build:gradle:8.13.2'
         classpath 'org.jacoco:org.jacoco.core:0.8.1'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"

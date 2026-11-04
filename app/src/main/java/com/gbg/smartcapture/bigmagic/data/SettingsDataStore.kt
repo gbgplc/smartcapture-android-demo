@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.gbg.smartcapture.documentcamera.DocumentSide
+import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -21,11 +23,15 @@ class SettingsDataStore(private val context: Context) {
         private val KEY_SETTINGS_MOVEMENT_STRICTNESS = stringPreferencesKey(
             FaceCameraSettingsBuilder.MovementStrictness.DATASTORE_KEY
         )
+        private val KEY_SETTINGS_DOCUMENT_TYPE = stringPreferencesKey("SETTINGS_DOCUMENT_CAMERA_DOCUMENT_TYPE")
+        private val KEY_SETTINGS_DOCUMENT_SIDE = stringPreferencesKey("SETTINGS_DOCUMENT_CAMERA_DOCUMENT_SIDE")
         private val KEY_SETTINGS_TOKEN = stringPreferencesKey("SETTINGS_TOKEN_AUTH")
         private val KEY_SETTINGS_GENERAL_BASE_URL = stringPreferencesKey("SETTINGS_GENERAL_BASE_URL")
         private val KEY_SETTINGS_NETWORK_TIMEOUT_SECONDS = longPreferencesKey("SETTINGS_NETWORK_TIMEOUT_SECONDS")
 
         const val DEFAULT_NETWORK_TIMEOUT_SECONDS = 60L
+        val DEFAULT_DOCUMENT_TYPE = DocumentType.UNDEFINED
+        val DEFAULT_DOCUMENT_SIDE = DocumentSide.UNSPECIFIED
     }
 
     fun getSwitchFlow(setting: SettingsSwitch): Flow<Boolean> =
@@ -63,6 +69,30 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setMovementStrictness(option: FaceCameraSettingsBuilder.MovementStrictness) {
         context.settingsDataStore.edit { prefs ->
             prefs[KEY_SETTINGS_MOVEMENT_STRICTNESS] = option.name
+        }
+    }
+
+    fun getDocumentType(): Flow<DocumentType> =
+        context.settingsDataStore.data.map { prefs ->
+            DocumentType.entries.firstOrNull { it.name == prefs[KEY_SETTINGS_DOCUMENT_TYPE] }
+                ?: DEFAULT_DOCUMENT_TYPE
+        }
+
+    suspend fun setDocumentType(option: DocumentType) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[KEY_SETTINGS_DOCUMENT_TYPE] = option.name
+        }
+    }
+
+    fun getDocumentSide(): Flow<DocumentSide> =
+        context.settingsDataStore.data.map { prefs ->
+            DocumentSide.entries.firstOrNull { it.name == prefs[KEY_SETTINGS_DOCUMENT_SIDE] }
+                ?: DEFAULT_DOCUMENT_SIDE
+        }
+
+    suspend fun setDocumentSide(option: DocumentSide) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[KEY_SETTINGS_DOCUMENT_SIDE] = option.name
         }
     }
 

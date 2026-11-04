@@ -4,6 +4,8 @@ import com.gbg.smartcapture.bigmagic.data.SampleAppCredential
 import com.gbg.smartcapture.bigmagic.data.SettingsGroup
 import com.gbg.smartcapture.bigmagic.data.SettingsManualCaptureToggleDelayType
 import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
+import com.gbg.smartcapture.documentcamera.DocumentSide
+import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyConfig
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyError
@@ -21,6 +23,10 @@ class MockedRootViewModel: IRootViewModel {
         get() = MutableStateFlow(SettingsManualCaptureToggleDelayType.OPTION_10_SECONDS).asStateFlow()
     override val faceCameraMovementStrictnessState: StateFlow<FaceCameraSettingsBuilder.MovementStrictness>
         get() = MutableStateFlow(FaceCameraSettingsBuilder.MovementStrictness.Strict).asStateFlow()
+    override val documentCameraDocumentTypeState: StateFlow<DocumentType>
+        get() = MutableStateFlow(DocumentType.UNDEFINED).asStateFlow()
+    override val documentCameraDocumentSideState: StateFlow<DocumentSide>
+        get() = MutableStateFlow(DocumentSide.UNSPECIFIED).asStateFlow()
     override val selectedCredential: StateFlow<SampleAppCredential>
         get() = MutableStateFlow(SampleAppCredential("https://abc.123.com", "xyz", "098")).asStateFlow()
 
@@ -120,6 +126,14 @@ class MockedRootViewModel: IRootViewModel {
 
     override fun setMovementStrictness(option: FaceCameraSettingsBuilder.MovementStrictness) {
         
+    }
+
+    override fun setDocumentCameraDocumentType(option: DocumentType) {
+
+    }
+
+    override fun setDocumentCameraDocumentSide(option: DocumentSide) {
+
     }
 
     override fun setSettingSwitch(

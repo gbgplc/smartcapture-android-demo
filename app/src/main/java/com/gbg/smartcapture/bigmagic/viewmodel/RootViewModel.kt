@@ -14,6 +14,8 @@ import com.gbg.smartcapture.bigmagic.data.SettingsDataStore
 import com.gbg.smartcapture.bigmagic.data.SettingsGroup
 import com.gbg.smartcapture.bigmagic.data.SettingsManualCaptureToggleDelayType
 import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
+import com.gbg.smartcapture.documentcamera.DocumentSide
+import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyConfig
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyError
@@ -60,6 +62,18 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(DATASTORE_SUBSCRIBE_TIMEOUT_MILLIS),
         initialValue = FaceCameraSettingsBuilder.MovementStrictness.DEFAULT_OPTION
+    )
+
+    override val documentCameraDocumentTypeState: StateFlow<DocumentType> = settingStore.getDocumentType().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(DATASTORE_SUBSCRIBE_TIMEOUT_MILLIS),
+        initialValue = SettingsDataStore.DEFAULT_DOCUMENT_TYPE
+    )
+
+    override val documentCameraDocumentSideState: StateFlow<DocumentSide> = settingStore.getDocumentSide().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(DATASTORE_SUBSCRIBE_TIMEOUT_MILLIS),
+        initialValue = SettingsDataStore.DEFAULT_DOCUMENT_SIDE
     )
 
     override val tokenState: StateFlow<String> = settingStore.getToken().stateIn(
@@ -391,6 +405,18 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
     override fun setMovementStrictness(option: FaceCameraSettingsBuilder.MovementStrictness) {
         viewModelScope.launch {
             settingStore.setMovementStrictness(option)
+        }
+    }
+
+    override fun setDocumentCameraDocumentType(option: DocumentType) {
+        viewModelScope.launch {
+            settingStore.setDocumentType(option)
+        }
+    }
+
+    override fun setDocumentCameraDocumentSide(option: DocumentSide) {
+        viewModelScope.launch {
+            settingStore.setDocumentSide(option)
         }
     }
 

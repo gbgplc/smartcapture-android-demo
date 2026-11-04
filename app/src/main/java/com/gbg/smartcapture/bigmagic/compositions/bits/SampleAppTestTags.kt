@@ -42,4 +42,5 @@ internal object SampleAppTestTags {
     const val DOCUMENT_RESULT_DOWNLOAD_BUTTON = "DocumentResultDownloadButton"
     const val DOCUMENT_RESULT_PREVIEW_IMAGE = "DocumentResultPreviewImage"
     const val DOCUMENT_RESULT_METADATA_LIST = "DocumentResultMetadataList"
+    const val DOCUMENT_RESULT_MRZ_LIST = "DocumentResultMrzList"
 }
