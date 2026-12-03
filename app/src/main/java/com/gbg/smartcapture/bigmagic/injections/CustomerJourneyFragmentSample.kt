@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
-import androidx.core.os.bundleOf
 import com.gbg.smartcapture.bigmagic.compositions.mjcs.JourneyInjectionView
 import com.gbg.smartcapture.commons.theme.SmartCaptureUiTheme
 import com.gbg.smartcapture.mjcs.customerJourney.CustomerJourneyFragment
@@ -59,10 +58,10 @@ class CustomerJourneyFragmentSample : CustomerJourneyFragment() {
             subtitle: String? = null,
         ): CustomerJourneyFragmentSample {
             return CustomerJourneyFragmentSample().apply {
-                arguments = bundleOf(
-                    KEY_CUSTOMER_JOURNEY_SAMPLE_TEXT to text,
-                    KEY_CUSTOMER_JOURNEY_SAMPLE_SUBTITLE to subtitle
-                )
+                arguments = Bundle().apply {
+                    putString(KEY_CUSTOMER_JOURNEY_SAMPLE_TEXT, text)
+                    putString(KEY_CUSTOMER_JOURNEY_SAMPLE_SUBTITLE, subtitle)
+                }
             }
         }
     }

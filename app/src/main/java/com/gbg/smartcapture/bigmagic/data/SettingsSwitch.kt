@@ -24,5 +24,7 @@ enum class SettingsSwitch(
     ENABLE_PRESCREEN_INJECTION_NFC(R.string.settings_enable_nfc),
     ENABLE_PRESCREEN_INJECTION_LOADING(R.string.settings_enable_loading),
     ENABLE_PRESCREEN_INJECTION_CANCEL(R.string.settings_enable_cancel),
-    ENABLE_TRANSLUCENT_ACTIVITY(R.string.settings_enable_translucent_activity)
+    ENABLE_TRANSLUCENT_ACTIVITY(R.string.settings_enable_translucent_activity),
+
+    ENABLE_OZONE_SKIP(R.string.settings_enable_ozone_skip)
 }

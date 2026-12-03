@@ -178,6 +178,7 @@ class RootActivity : ComponentActivity() {
                             onMovementStrictnessChange = ::onMovementStrictnessChange,
                             onDocumentTypeChange = viewModel::setDocumentCameraDocumentType,
                             onDocumentSideChange = viewModel::setDocumentCameraDocumentSide,
+                            onCameraTypeChange = viewModel::setDocumentCameraCameraType,
                             onTokenChange = ::onTokenChange,
                             onBaseUrlChange = :: onGeneralBaseUrlChange,
                             onNetworkTimeoutSecondsChange = ::onNetworkTimeoutSecondsChange
@@ -307,6 +308,11 @@ class RootActivity : ComponentActivity() {
                 SampleAppOzoneMrzActivity.DOCUMENT_SIDE_KEY,
                 viewModel.documentCameraDocumentSideState.value
             )
+            putExtra(
+                SampleAppOzoneMrzActivity.DOCUMENT_TYPE_KEY,
+                viewModel.documentCameraDocumentTypeState.value
+            )
+            putExtra(SampleAppOzoneMrzActivity.ALLOW_SKIP_KEY, viewModel.settings.enableOzoneSkip.value)
         }
         startActivity(intent)
     }
@@ -335,7 +341,8 @@ class RootActivity : ComponentActivity() {
         intent.putExtra(INPUT_DATA, OzoneInputData(
             documentNumber = documentNumber,
             dateOfBirth = dob,
-            dateOfExpiration = doe
+            dateOfExpiration = doe,
+            allowSkip = viewModel.settings.enableOzoneSkip.value
         ))
         ozoneLauncher.launch(intent)
     }
@@ -350,6 +357,9 @@ class RootActivity : ComponentActivity() {
             }
             RESULT_CANCELED -> {
                 Toast.makeText(this, getString(R.string.user_cancelled_ozone), Toast.LENGTH_SHORT).show()
+            }
+            OzoneUiActivity.RESULT_SKIPPED -> {
+                Toast.makeText(this, getString(R.string.user_skipped_ozone), Toast.LENGTH_SHORT).show()
             }
             else -> {
                 val error = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -401,6 +411,10 @@ class RootActivity : ComponentActivity() {
             putExtra(
                 SampleAppDocumentCameraActivity.DOCUMENT_TYPE_KEY,
                 viewModel.documentCameraDocumentTypeState.value
+            )
+            putExtra(
+                SampleAppDocumentCameraActivity.CAMERA_TYPE_KEY,
+                viewModel.documentCameraCameraTypeState.value
             )
         }
         startActivity(intent)

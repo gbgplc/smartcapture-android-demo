@@ -35,6 +35,7 @@ import com.gbg.smartcapture.documentcamera.AutoCaptureToggleConfig
 import com.gbg.smartcapture.documentcamera.DocumentCameraView
 import com.gbg.smartcapture.documentcamera.DocumentCameraViewModel
 import com.gbg.smartcapture.documentcamera.DocumentScannerConfig
+import com.gbg.smartcapture.documentcamera.CameraType
 import com.gbg.smartcapture.documentcamera.DocumentSide
 import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.ozone.model.OzoneInputData
@@ -57,12 +58,16 @@ class SampleAppOzoneMrzActivity : ComponentActivity() {
 
     private var step: Step by mutableStateOf<Step>(Step.Camera)
 
+    private var allowSkip = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
         super.onCreate(savedInstanceState)
+
+        allowSkip = intent.getBooleanExtra(ALLOW_SKIP_KEY, false)
 
         val documentScannerConfig = DocumentScannerConfig(
             autoCaptureToggleConfig = intent.gbgGetParcelableWithDefault(
@@ -75,7 +80,12 @@ class SampleAppOzoneMrzActivity : ComponentActivity() {
                 clazz = DocumentSide::class.java,
                 defaultValue = DocumentSide.UNSPECIFIED
             ),
-            documentType = DocumentType.MRZ_DOCUMENT,
+            documentType = intent.gbgGetSerializableWithDefault(
+                key = DOCUMENT_TYPE_KEY,
+                clazz = DocumentType::class.java,
+                defaultValue = DocumentType.UNDEFINED
+            ),
+            cameraType = CameraType.MRZ_DOCUMENT,
         )
 
         val cameraViewModel: DocumentCameraViewModel by viewModels<DocumentCameraViewModel>()
@@ -95,7 +105,8 @@ class SampleAppOzoneMrzActivity : ComponentActivity() {
                             inputData = current.inputData,
                             onSuccessCallback = { step = Step.Result(it) },
                             onErrorCallback = ::onOzoneError,
-                            onCancelCallback = ::onOzoneCancelled
+                            onCancelCallback = ::onOzoneCancelled,
+                            onSkipCallback = ::onOzoneSkipped
                         )
                         is Step.Result -> Box(
                             modifier = Modifier.padding(LocalLayoutDirection.current.gbgGetInsetPadding())
@@ -158,7 +169,8 @@ class SampleAppOzoneMrzActivity : ComponentActivity() {
                 OzoneInputData(
                     documentNumber = input.documentNumber,
                     dateOfBirth = input.dateOfBirth,
-                    dateOfExpiration = input.dateOfExpiration
+                    dateOfExpiration = input.dateOfExpiration,
+                    allowSkip = allowSkip
                 )
             )
             is OzoneMrzInput.Incomplete -> Step.Error(
@@ -189,6 +201,11 @@ class SampleAppOzoneMrzActivity : ComponentActivity() {
         finish()
     }
 
+    private fun onOzoneSkipped() {
+        Toast.makeText(this, R.string.user_skipped_ozone, Toast.LENGTH_SHORT).show()
+        finish()
+    }
+
     private fun showError(error: SmartCaptureException) {
         step = Step.Error(
             message = getString(
@@ -203,5 +220,7 @@ class SampleAppOzoneMrzActivity : ComponentActivity() {
     companion object {
         internal const val DOCUMENT_SIDE_KEY = "document-side-key"
         internal const val AUTO_CAPTURE_KEY = "auto-capture-key"
+        internal const val DOCUMENT_TYPE_KEY = "document-type-key"
+        internal const val ALLOW_SKIP_KEY = "allow-skip-key"
     }
 }

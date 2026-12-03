@@ -29,11 +29,13 @@ import com.gbg.smartcapture.bigmagic.compositions.bits.HeadingView
 import com.gbg.smartcapture.bigmagic.compositions.bits.ListDividerView
 import com.gbg.smartcapture.bigmagic.compositions.bits.SettingSwitchRow
 import com.gbg.smartcapture.bigmagic.compositions.bits.TitledDropdown
+import com.gbg.smartcapture.bigmagic.data.SettingsDataStore
 import com.gbg.smartcapture.bigmagic.data.SettingsManualCaptureToggleDelayType
 import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
 import com.gbg.smartcapture.bigmagic.viewmodel.IRootViewModel
 import com.gbg.smartcapture.bigmagic.viewmodel.MockedRootViewModel
 import com.gbg.smartcapture.commons.compositions.GBGPreviewView
+import com.gbg.smartcapture.documentcamera.CameraType
 import com.gbg.smartcapture.documentcamera.DocumentSide
 import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
@@ -54,6 +56,7 @@ fun SettingsView(
     onMovementStrictnessChange: (value: FaceCameraSettingsBuilder.MovementStrictness) -> Unit = { _ -> },
     onDocumentTypeChange: (value: DocumentType) -> Unit = { _ -> },
     onDocumentSideChange: (value: DocumentSide) -> Unit = { _ -> },
+    onCameraTypeChange: (value: CameraType) -> Unit = { _ -> },
     onTokenChange: (value: String) -> Unit = { _ -> },
     onBaseUrlChange: (value: String) -> Unit = { _ -> },
     onNetworkTimeoutSecondsChange: (value: Long) -> Unit = { _ -> },
@@ -63,6 +66,7 @@ fun SettingsView(
     val enableScreenshots = viewModel.settings.enableScreenshots.collectAsStateWithLifecycle()
     val documentTypeSelected = viewModel.documentCameraDocumentTypeState.collectAsStateWithLifecycle()
     val documentSideSelected = viewModel.documentCameraDocumentSideState.collectAsStateWithLifecycle()
+    val cameraTypeSelected = viewModel.documentCameraCameraTypeState.collectAsStateWithLifecycle()
     val enablePreScreenInjectionFront = viewModel.settings.enablePreScreenInjectionFront.collectAsStateWithLifecycle()
     val enablePreScreenInjectionBack = viewModel.settings.enablePreScreenInjectionBack.collectAsStateWithLifecycle()
     val enablePreScreenInjectionPassiveLiveness = viewModel.settings.enablePreScreenInjectionPassiveLiveness.collectAsStateWithLifecycle()
@@ -71,6 +75,7 @@ fun SettingsView(
     val enablePreScreenInjectionNfc = viewModel.settings.enablePreScreenInjectionNfc.collectAsStateWithLifecycle()
     val enablePreScreenInjectionLoading = viewModel.settings.enablePreScreenInjectionLoading.collectAsStateWithLifecycle()
     val enablePreScreenInjectionCancel = viewModel.settings.enablePreScreenInjectionCancel.collectAsStateWithLifecycle()
+    val enableOzoneSkip = viewModel.settings.enableOzoneSkip.collectAsStateWithLifecycle()
     val manualCaptureToggleDelaySelected = viewModel.manualCaptureToggleDelayState.collectAsStateWithLifecycle()
     val movementStrictnessSelected = viewModel.faceCameraMovementStrictnessState.collectAsStateWithLifecycle()
     var token by remember { mutableStateOf(tokenState.value) }
@@ -157,7 +162,7 @@ fun SettingsView(
 
         TitledDropdown(
             title = stringResource(R.string.settings_document_camera_document_type),
-            items = DocumentType.entries.toList(),
+            items = SettingsDataStore.SELECTABLE_DOCUMENT_TYPES,
             selectedItem = documentTypeSelected.value,
             onItemSelected = onDocumentTypeChange,
             itemLabel = {
@@ -169,6 +174,15 @@ fun SettingsView(
             items = DocumentSide.entries.toList(),
             selectedItem = documentSideSelected.value,
             onItemSelected = onDocumentSideChange,
+            itemLabel = {
+                it.name
+            },
+        )
+        TitledDropdown(
+            title = stringResource(R.string.settings_document_camera_camera_type),
+            items = SettingsDataStore.SELECTABLE_CAMERA_TYPES,
+            selectedItem = cameraTypeSelected.value,
+            onItemSelected = onCameraTypeChange,
             itemLabel = {
                 it.name
             },
@@ -253,6 +267,15 @@ fun SettingsView(
             itemLabel = {
                 it.name
             },
+        )
+
+        ListDividerView()
+        HeadingView(stringResource = R.string.ozone_settings_screen_title)
+
+        SettingSwitchRow(
+            settingsSwitch = SettingsSwitch.ENABLE_OZONE_SKIP,
+            checked = enableOzoneSkip.value,
+            onCheckedChange = onCheckedChange
         )
     }
 }

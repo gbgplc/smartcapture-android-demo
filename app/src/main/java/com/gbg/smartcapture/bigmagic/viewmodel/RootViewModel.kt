@@ -14,6 +14,7 @@ import com.gbg.smartcapture.bigmagic.data.SettingsDataStore
 import com.gbg.smartcapture.bigmagic.data.SettingsGroup
 import com.gbg.smartcapture.bigmagic.data.SettingsManualCaptureToggleDelayType
 import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
+import com.gbg.smartcapture.documentcamera.CameraType
 import com.gbg.smartcapture.documentcamera.DocumentSide
 import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
@@ -76,6 +77,12 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
         initialValue = SettingsDataStore.DEFAULT_DOCUMENT_SIDE
     )
 
+    override val documentCameraCameraTypeState: StateFlow<CameraType> = settingStore.getCameraType().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(DATASTORE_SUBSCRIBE_TIMEOUT_MILLIS),
+        initialValue = SettingsDataStore.DEFAULT_CAMERA_TYPE
+    )
+
     override val tokenState: StateFlow<String> = settingStore.getToken().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(DATASTORE_SUBSCRIBE_TIMEOUT_MILLIS),
@@ -126,6 +133,8 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
         enablePreScreenInjectionNfc = getSettingSwitch(SettingsSwitch.ENABLE_PRESCREEN_INJECTION_NFC),
         enablePreScreenInjectionLoading = getSettingSwitch(SettingsSwitch.ENABLE_PRESCREEN_INJECTION_LOADING),
         enablePreScreenInjectionCancel = getSettingSwitch(SettingsSwitch.ENABLE_PRESCREEN_INJECTION_CANCEL),
+
+        enableOzoneSkip = getSettingSwitch(SettingsSwitch.ENABLE_OZONE_SKIP),
     )
 
     init {
@@ -417,6 +426,12 @@ class RootViewModel(application: Application): IRootViewModel, AndroidViewModel(
     override fun setDocumentCameraDocumentSide(option: DocumentSide) {
         viewModelScope.launch {
             settingStore.setDocumentSide(option)
+        }
+    }
+
+    override fun setDocumentCameraCameraType(option: CameraType) {
+        viewModelScope.launch {
+            settingStore.setCameraType(option)
         }
     }
 

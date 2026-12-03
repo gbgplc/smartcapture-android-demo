@@ -17,6 +17,8 @@ data class SettingsGroup(
     val enablePreScreenInjectionNfc: StateFlow<Boolean>,
     val enablePreScreenInjectionLoading: StateFlow<Boolean>,
     val enablePreScreenInjectionCancel: StateFlow<Boolean>,
+
+    val enableOzoneSkip: StateFlow<Boolean>,
 ) {
 
     fun getStateFlows(): List<StateFlow<*>> =

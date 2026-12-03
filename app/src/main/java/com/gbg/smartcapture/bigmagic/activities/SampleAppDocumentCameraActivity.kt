@@ -48,6 +48,7 @@ import com.gbg.smartcapture.documentcamera.DocumentCameraView
 import com.gbg.smartcapture.documentcamera.DocumentCameraViewModel
 import com.gbg.smartcapture.documentcamera.DocumentProcessingState
 import com.gbg.smartcapture.documentcamera.DocumentScannerConfig
+import com.gbg.smartcapture.documentcamera.CameraType
 import com.gbg.smartcapture.documentcamera.DocumentSide
 import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbgplc.idscan.stickman.SmartCapture
@@ -93,10 +94,17 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
             defaultValue = DocumentType.UNDEFINED
         )
 
+        val cameraType = intent.gbgGetSerializableWithDefault(
+            key = CAMERA_TYPE_KEY,
+            clazz = CameraType::class.java,
+            defaultValue = CameraType.STANDARD
+        )
+
         val documentScannerConfig = DocumentScannerConfig(
             autoCaptureToggleConfig = autoCaptureToggleConfig,
             documentSide = side,
             documentType = type,
+            cameraType = cameraType,
         )
 
         val viewModel: DocumentCameraViewModel by viewModels<DocumentCameraViewModel>()
@@ -267,5 +275,6 @@ class SampleAppDocumentCameraActivity : ComponentActivity() {
         internal const val DOCUMENT_SIDE_KEY = "document-side-key"
         internal const val DOCUMENT_AUTO_CAPTURE_KEY = "document-auto-capture-key"
         internal const val DOCUMENT_TYPE_KEY = "document-type-key"
+        internal const val CAMERA_TYPE_KEY = "camera-type-key"
     }
 }

@@ -4,6 +4,7 @@ import com.gbg.smartcapture.bigmagic.data.SampleAppCredential
 import com.gbg.smartcapture.bigmagic.data.SettingsGroup
 import com.gbg.smartcapture.bigmagic.data.SettingsManualCaptureToggleDelayType
 import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
+import com.gbg.smartcapture.documentcamera.CameraType
 import com.gbg.smartcapture.documentcamera.DocumentSide
 import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
@@ -27,6 +28,8 @@ class MockedRootViewModel: IRootViewModel {
         get() = MutableStateFlow(DocumentType.UNDEFINED).asStateFlow()
     override val documentCameraDocumentSideState: StateFlow<DocumentSide>
         get() = MutableStateFlow(DocumentSide.UNSPECIFIED).asStateFlow()
+    override val documentCameraCameraTypeState: StateFlow<CameraType>
+        get() = MutableStateFlow(CameraType.STANDARD).asStateFlow()
     override val selectedCredential: StateFlow<SampleAppCredential>
         get() = MutableStateFlow(SampleAppCredential("https://abc.123.com", "xyz", "098")).asStateFlow()
 
@@ -136,6 +139,10 @@ class MockedRootViewModel: IRootViewModel {
 
     }
 
+    override fun setDocumentCameraCameraType(option: CameraType) {
+
+    }
+
     override fun setSettingSwitch(
         switch: SettingsSwitch,
         value: Boolean
@@ -170,6 +177,7 @@ class MockedRootViewModel: IRootViewModel {
             enablePreScreenInjectionSelfie = MutableStateFlow(false).asStateFlow(),
             enablePreScreenInjectionNfc = MutableStateFlow(true).asStateFlow(),
             enablePreScreenInjectionLoading = MutableStateFlow(false).asStateFlow(),
-            enablePreScreenInjectionCancel = MutableStateFlow(false).asStateFlow()
+            enablePreScreenInjectionCancel = MutableStateFlow(false).asStateFlow(),
+            enableOzoneSkip = MutableStateFlow(false).asStateFlow()
         )
 }

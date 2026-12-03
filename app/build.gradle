@@ -20,8 +20,13 @@ android {
     buildFeatures {
         compose = true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion = compose_version
+
+    //Required when using the ozone module: from BouncyCastle 1.85 each BouncyCastle jar contains its
+    // own copy of this licence file, and an app cannot package more than one.
+    packaging {
+        resources {
+            excludes += ['META-INF/LICENSE.md']
+        }
     }
 
     testOptions {
@@ -57,37 +62,36 @@ kotlin {
 
 dependencies {
     //Misc
-    implementation 'androidx.core:core-ktx:1.13.0'
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
-
-    implementation 'androidx.datastore:datastore-preferences:1.2.1'
-    implementation 'androidx.datastore:datastore-preferences-core:1.2.1'
+    implementation "androidx.core:core-ktx:$core_ktx_version"
+    implementation "androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version"
+    implementation "androidx.appcompat:appcompat:$appcompat_version"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines_version"
+    implementation 'androidx.datastore:datastore-preferences:1.3.0'
+    implementation 'androidx.datastore:datastore-preferences-core:1.3.0'
     implementation 'com.squareup.moshi:moshi-kotlin:1.15.2'
 
     //Compose
     implementation platform("androidx.compose:compose-bom:$compose_bom_version")
-    implementation 'androidx.activity:activity-compose:1.9.0'
+    implementation "androidx.activity:activity-compose:$activity_version"
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.ui:ui-graphics'
     implementation 'androidx.compose.ui:ui-tooling-preview'
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.runtime:runtime-livedata'
-    implementation 'androidx.navigation:navigation-compose:2.7.7'
+    implementation "androidx.navigation:navigation-compose:$navigation_version"
 
-    implementation 'com.gbg.smartcapture:journey:1.4.4'
+    implementation 'com.gbg.smartcapture:journey:1.4.6'
 
     // MJCS
-    implementation 'com.gbg.smartcapture:mjcs:1.4.4'
+    implementation 'com.gbg.smartcapture:mjcs:1.4.6'
     implementation 'com.idscan.bento:logger:0.4'
 
     //GBG Dependencies
-    implementation 'com.gbg.smartcapture:commons:1.4.4'
-    implementation 'com.gbg.smartcapture:facecamera:1.4.4'
-    implementation 'com.gbg.smartcapture:ozone:1.4.4'
-    implementation 'com.gbg.smartcapture:ozoneui:1.4.4'
-    implementation 'com.gbg.smartcapture:documentcamera:1.4.4'
+    implementation 'com.gbg.smartcapture:commons:1.4.6'
+    implementation 'com.gbg.smartcapture:facecamera:1.4.6'
+    implementation 'com.gbg.smartcapture:ozone:1.4.6'
+    implementation 'com.gbg.smartcapture:ozoneui:1.4.6'
+    implementation 'com.gbg.smartcapture:documentcamera:1.4.6'
 
     //Innovolar
     implementation "com.readid:readid-ui-nfc:$readid_version"
@@ -95,16 +99,16 @@ dependencies {
 
     //Testing/Debugging
     testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-    implementation platform("androidx.compose:compose-bom:$compose_bom_version")
-    androidTestImplementation 'androidx.compose.ui:ui-test-junit4:1.11.4'
+    androidTestImplementation "androidx.test.ext:junit:$androidx_test_ext_junit_version"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$espresso_version"
+    androidTestImplementation platform("androidx.compose:compose-bom:$compose_bom_version")
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
     debugImplementation 'androidx.compose.ui:ui-tooling'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
 
     //Compose UI tests (orientation parity), run on the JVM through Robolectric so that they are
     //part of the normal build - matches documentcamera and journey.
-    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation "org.robolectric:robolectric:$robolectric_version"
     testImplementation platform("androidx.compose:compose-bom:$compose_bom_version")
     testImplementation 'androidx.compose.ui:ui-test-junit4'
     testImplementation 'androidx.compose.ui:ui-test-manifest'

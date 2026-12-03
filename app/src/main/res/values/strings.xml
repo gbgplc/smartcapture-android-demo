@@ -8,6 +8,7 @@
     <string name="settings_button">Settings</string>
     <string name="mjcs_settings_screen_title">MJCS Settings</string>
     <string name="face_settings_screen_title">Face Camera Settings</string>
+    <string name="ozone_settings_screen_title">Ozone Settings</string>
     <string name="submit">Submit</string>
     <string name="doe_label">Date of Expiration</string>
     <string name="dob_label">Date of birth</string>
@@ -38,6 +39,7 @@
     <string name="captured_face_image_alt_text">Preview photo of captured face image</string>
     <string name="error_title">Error</string>
     <string name="user_cancelled_ozone">User cancelled Ozone.</string>
+    <string name="user_skipped_ozone">User skipped the chip scan.</string>
     <string name="user_cancelled_document_capture">User cancelled Document Capture.</string>
     <string name="user_cancelled_face_capture">User cancelled Face Capture.</string>
     <string name="user_cancelled_mrz_capture">User cancelled MRZ capture.</string>
@@ -99,8 +101,10 @@
     <string name="settings_manual_capture_toggle_delay">Manual Capture Toggle Delay</string>
     <string name="settings_document_camera_document_type">Document Camera Document Type</string>
     <string name="settings_document_camera_document_side">Document Camera Document Side</string>
+    <string name="settings_document_camera_camera_type">Document Camera Camera Type</string>
     <string name="settings_face_movement_strictness">Face Detector Movement Strictness</string>
     <string name="settings_enable_screenshots">Enable Screenshots</string>
+    <string name="settings_enable_ozone_skip">Allow Skipping Chip Scan</string>
     <string name="settings_enable_front_side">Enable Front Side</string>
     <string name="settings_enable_back_side">Enable Back Side</string>
     <string name="settings_enable_passive_liveness">Enable Passive Liveness</string>

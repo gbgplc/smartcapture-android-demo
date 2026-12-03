@@ -4,6 +4,7 @@ import com.gbg.smartcapture.bigmagic.data.SampleAppCredential
 import com.gbg.smartcapture.bigmagic.data.SettingsGroup
 import com.gbg.smartcapture.bigmagic.data.SettingsManualCaptureToggleDelayType
 import com.gbg.smartcapture.bigmagic.data.SettingsSwitch
+import com.gbg.smartcapture.documentcamera.CameraType
 import com.gbg.smartcapture.documentcamera.DocumentSide
 import com.gbg.smartcapture.documentcamera.DocumentType
 import com.gbg.smartcapture.facecamera.interfaces.FaceCameraSettingsBuilder
@@ -31,6 +32,7 @@ interface IRootViewModel {
     val faceCameraMovementStrictnessState: StateFlow<FaceCameraSettingsBuilder.MovementStrictness>
     val documentCameraDocumentTypeState: StateFlow<DocumentType>
     val documentCameraDocumentSideState: StateFlow<DocumentSide>
+    val documentCameraCameraTypeState: StateFlow<CameraType>
     val selectedCredential: StateFlow<SampleAppCredential>
     val journeyListLoading: StateFlow<Boolean>
     val journeyList: StateFlow<List<JourneyDefinition>?>
@@ -58,6 +60,7 @@ interface IRootViewModel {
     fun setMovementStrictness(option: FaceCameraSettingsBuilder.MovementStrictness)
     fun setDocumentCameraDocumentType(option: DocumentType)
     fun setDocumentCameraDocumentSide(option: DocumentSide)
+    fun setDocumentCameraCameraType(option: CameraType)
     fun setToken(token: String)
     fun setGeneralBaseUrl(url: String)
     fun setNetworkTimeoutSeconds(seconds: Long)
