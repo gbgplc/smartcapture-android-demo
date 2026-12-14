@@ -80,18 +80,18 @@ dependencies {
     implementation 'androidx.compose.runtime:runtime-livedata'
     implementation "androidx.navigation:navigation-compose:$navigation_version"
 
-    implementation 'com.gbg.smartcapture:journey:1.4.6'
+    implementation 'com.gbg.smartcapture:journey:1.4.7'
 
     // MJCS
-    implementation 'com.gbg.smartcapture:mjcs:1.4.6'
+    implementation 'com.gbg.smartcapture:mjcs:1.4.7'
     implementation 'com.idscan.bento:logger:0.4'
 
     //GBG Dependencies
-    implementation 'com.gbg.smartcapture:commons:1.4.6'
-    implementation 'com.gbg.smartcapture:facecamera:1.4.6'
-    implementation 'com.gbg.smartcapture:ozone:1.4.6'
-    implementation 'com.gbg.smartcapture:ozoneui:1.4.6'
-    implementation 'com.gbg.smartcapture:documentcamera:1.4.6'
+    implementation 'com.gbg.smartcapture:commons:1.4.7'
+    implementation 'com.gbg.smartcapture:facecamera:1.4.7'
+    implementation 'com.gbg.smartcapture:ozone:1.4.7'
+    implementation 'com.gbg.smartcapture:ozoneui:1.4.7'
+    implementation 'com.gbg.smartcapture:documentcamera:1.4.7'
 
     //Innovolar
     implementation "com.readid:readid-ui-nfc:$readid_version"
